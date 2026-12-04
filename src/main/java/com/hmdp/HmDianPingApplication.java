@@ -1,7 +1,5 @@
 package com.hmdp;
 
-import javax.swing.Spring;
-
 // ═══════════════════════════════════════════════════════════════════
 // HmDianPingApplication（启动类）—— 整个应用的点火开关，三个注解各管一件事：
 //   @SpringBootApplication：组件扫描 + 自动装配（com.hmdp 包下所有 @Component/@Service/@Configuration）
@@ -13,7 +11,6 @@ import javax.swing.Spring;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
@@ -23,23 +20,12 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @MapperScan("com.hmdp.mapper")
 // 开启 RabbitMQ 的注解驱动，让 Spring 识别 `@RabbitListener`、`@RabbitHandler` 消费者注解
 @EnableRabbit
-// @SpringBootApplication 三合一：@Configuration + @EnableAutoConfiguration +
-// @ComponentScan
+// @SpringBootApplication 三合一：@Configuration + @EnableAutoConfiguration + @ComponentScan
 @SpringBootApplication
 public class HmDianPingApplication {
 
-    // Java 程序入口，也是 SpringBoot 的启动入口
     public static void main(String[] args) {
-
-        // 一行启动：自动装配 + 内嵌容器 + 激活全部 @Enable* 开关
         SpringApplication.run(HmDianPingApplication.class, args);
-        // `SpringApplication.run(启动类.class, args)` 做了一整套事情：
-        // 1. 初始化 Spring 上下文（IoC 容器）
-        // 2. 加载配置文件（application.yml）
-        // 3. 触发自动装配
-        // 4. 启动内嵌 Tomcat 服务器，监听端口，接收前端发来的 HTTP 请求
-        // 5. 扫描所有组件、注册 Bean
-        // args：是命令行启动参数，比如 `--server.port=8081`，可以在启动的时候临时覆盖配置文件
     }
 
 }
