@@ -1,7 +1,6 @@
 package com.hmdp.utils;
 
 import com.hmdp.dto.UserDTO;
-import com.hmdp.entity.User;
 
 // ═══════════════════════════════════════════════════════════════════
 // UserHolder（当前用户容器）—— ThreadLocal 的极简封装，全项目"我是谁"的唯一来源。
@@ -12,8 +11,7 @@ import com.hmdp.entity.User;
 // ═══════════════════════════════════════════════════════════════════
 public class UserHolder {
 
-    // ThreadLocal 是线程隔离的容器：
-    // 一个请求对应一个 Tomcat 线程，这个线程里面存一份当前登录用户信息；别的线程拿不到，线程之间互不干扰。
+    // ThreadLocal 是线程隔离的容器：一个请求对应一个 Tomcat 线程，这个线程里面存一份当前登录用户信息；别的线程拿不到，线程之间互不干扰。
     // UserHolder 就是对 ThreadLocal 做了一层封装，对外提供静态方法，方便全项目任意地方拿登录用户
     private static final ThreadLocal<UserDTO> tl = new ThreadLocal<>();
 
