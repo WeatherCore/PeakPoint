@@ -48,6 +48,7 @@ public class RedisConstants {
 
     // ───────── 分类缓存 ─────────
     // 店铺分类缓存：List(JSON)，key 即常量本身（不带后缀）
+    // 🍜美食 🎤KTV 💇丽人·美发 🏋健身 💆按摩 💅美睫·美甲 ...
     public static final String SHOP_TYPE_KEY = "shop_type:";
     // 分类缓存 TTL 备用常量（当前 List 版未设过期）
     public static final Long SHOP_TYPE_LONG = 10L;
