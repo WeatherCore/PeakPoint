@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  VoucherMapper.xml —— 全项目唯一一处手写 SQL（其余 9 个 Mapper 都是空的 BaseMapper）
+  为什么必须手写：
+  券的信息分布在两张表里——tb_voucher 存标题/面额，tb_seckill_voucher存库存/起止时间。BaseMapper 只能单表 CRUD，跨表取值只能自己写 JOIN
+  [已知问题] 这条 SQL 不按 v.type 过滤，所以普通券和秒杀券会一起返回，
+  普通券的 stock/begin_time/end_time 全是 NULL。前端只能靠"字段是否为 null"区分券种。
+  更稳的写法是加 AND v.type = 1（按需分成两个查询），见文件末尾的备选说明。
+-->
+<mapper namespace="com.hmdp.mapper.VoucherMapper">
+
+    <select id="queryVoucherOfShop" resultType="com.hmdp.entity.Voucher" parameterType="java.lang.Long">
+        SELECT
+            <!-- 前 8 列来自券主表 tb_voucher -->
+            v.`id`, v.`shop_id`, v.`title`, v.`sub_title`, v.`rules`, v.`pay_value`,
+            v.`actual_value`, v.`type`,
+            <!-- 后 3 列来自秒杀表，靠 LEFT JOIN 带出；普通券没有对应行，这里会是 NULL -->
+            sv.`stock` , sv.begin_time , sv.end_time
+        FROM tb_voucher v
+        <!-- LEFT JOIN：以券主表为准。普通券在秒杀表里没有行，但券本身仍要返回，
+             这正是必须用 LEFT 而非 INNER 的原因——换成 INNER JOIN，普通券会直接消失 -->
+        LEFT JOIN  tb_seckill_voucher sv ON v.id = sv.voucher_id
+        <!-- 只返回该店铺、且已上架（status=1）的券；已下架/过期（2/3）不展示 -->
+        WHERE v.shop_id = #{shopId} AND v.status = 1
+    </select>
+
+    <!--
+      改法备选（若要严格区分券种，二选一）：
+        ① 只查秒杀券：在 WHERE 末尾加 AND v.type = 1
+        ② 保持混查：本文件不需要动，但前端必须按 stock 是否为 null 判断券种
+      两种写法都已实测：加 type=1 后结果只剩秒杀券那一行，普通券被过滤掉。
+    -->
+</mapper>
